@@ -1,0 +1,63 @@
+---
+username: YOUR_SWITCH_USERNAME
+password: YOUR_SWITCH_PASSWORD
+
+interval: 21600
+use_syslog: false
+debug: false
+threads: 10
+timeout: 30
+retries: 3
+
+extensions:
+  oxidized-web:
+    listen: 0.0.0.0:8888
+
+input:
+  default: ssh
+  ssh:
+    secure: false
+    port: 22
+    append_all_supported_algorithms: true
+
+source:
+  default: http
+  http:
+    url: https://YOUR_NMS_DOMAIN/api/v0/oxidized
+    scheme: https
+    secure: false
+    map:
+      name: hostname
+      model: os
+      ip: ip
+    headers:
+      X-Auth-Token: YOUR_NMS_API_TOKEN
+    # กรองเฉพาะ model ที่รองรับ
+    ignore_oxidized_use_ssh: false
+
+model_map:
+  ciscosb: ciscosb
+  routeros: routeros
+  tplink_er: tplink_er
+
+# กรอง device ที่ไม่ใช่ network device ออก
+source_filter:
+  os:
+    - linux
+    - windows
+    - qnap
+    - generic
+
+output:
+  default: git
+  git:
+    user: "Oxidized NMS"
+    email: "YOUR_GIT_EMAIL"
+    repo: "/home/oxidized/.config/oxidized/configs.git"
+
+hooks:
+  push_github:
+    type: githubrepo
+    events: [post_store]
+    remote_repo: https://YOUR_GITHUB_USER:<YOUR_GITHUB_TOKEN>@github.com/YOUR_GITHUB_ORG/YOUR_GITHUB_REPO.git
+    async: true

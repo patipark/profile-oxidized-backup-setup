@@ -1,0 +1,36 @@
+version: '3.8'
+
+services:
+  oxidized:
+    image: oxidized/oxidized:latest
+    ports:
+      - "8888:8888"
+    environment:
+      - CONFIG_RELOAD_INTERVAL=600
+    volumes:
+      - oxidized_data:/home/oxidized/.config/oxidized
+    networks:
+      - main_public
+    extra_hosts:
+      - "YOUR_NMS_DOMAIN:YOUR_NMS_SERVER_IP" 
+    deploy:
+      replicas: 1
+      placement:
+        constraints:
+          - node.role == manager
+      restart_policy:
+        condition: on-failure
+        delay: 30s
+        max_attempts: 3
+
+networks:
+  main_public:
+    external: true
+
+volumes:
+  oxidized_data:
+    driver: local
+    driver_opts:
+      type: none
+      o: bind
+      device: /opt/oxidized/data

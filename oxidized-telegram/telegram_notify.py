@@ -48,22 +48,21 @@ def notify_config_changed(device_name: str, host: str):
 
 
 def notify_daily_summary(results: list):
-    """
-    results = [
-        {"name": "SW-CORE-01", "host": "192.168.2.44", "status": "success", "changed": False},
-        ...
-    ]
-    """
     success = [r for r in results if r["status"] == "success"]
     failed  = [r for r in results if r["status"] != "success"]
     changed = [r for r in results if r.get("changed")]
 
     lines = ["📊 <b>Network Backup Daily Summary</b>\n"]
 
-    if failed:
-        lines.append(f"🔴 Failed ({len(failed)}):")
-        for r in failed:
-            lines.append(f"  • {r['name']} ({r['host']})")
+    # รายการ device ทุกตัว
+    for i, r in enumerate(results, 1):
+        if r["status"] == "success":
+            icon = "✅"
+        elif r["status"] == "no_backup_today":
+            icon = "⏭️"
+        else:
+            icon = "❌"
+        lines.append(f"{i}. {r['name']} ({r['host']}) : {icon} {r['status']}")
 
     if changed:
         lines.append(f"\n⚠️ Config Changed ({len(changed)}):")
@@ -73,7 +72,6 @@ def notify_daily_summary(results: list):
     lines.append(f"\n✅ Success: {len(success)}/{len(results)} devices")
 
     send_telegram("\n".join(lines))
-
 
 if __name__ == "__main__":
     print("Testing Telegram notification...")

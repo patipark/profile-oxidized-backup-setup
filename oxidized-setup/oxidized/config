@@ -9,9 +9,10 @@ threads: 10
 timeout: 30
 retries: 3
 
-extensions:
-  oxidized-web:
-    listen: 0.0.0.0:8888
+# extensions:
+#   oxidized-web:
+#     listen: 0.0.0.0:8888
+rest: 0.0.0.0:8888
 
 input:
   default: ssh

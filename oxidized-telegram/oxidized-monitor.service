@@ -1,0 +1,14 @@
+[Unit]
+Description=Oxidized Monitor - Network Config Change Detector
+After=network.target docker.service
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/python3 /opt/oxidized/data/scripts/oxidized_monitor.py
+Restart=always
+RestartSec=30
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target
